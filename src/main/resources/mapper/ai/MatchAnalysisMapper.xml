@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.ai.mapper.MatchAnalysisMapper">
+    
+    <!-- 插入匹配分析 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO match_analysis(
+            application_id, job_id, resume_id, overall_score, skill_score, experience_score,
+            education_score, industry_score, advantages, disadvantages, suggestions,
+            analysis_report, model_name, token_usage
+            <if test="createdAt != null">, created_at</if>
+            <if test="updatedAt != null">, updated_at</if>
+        ) VALUES (
+            #{applicationId}, #{jobId}, #{resumeId}, #{overallScore}, #{skillScore}, #{experienceScore},
+            #{educationScore}, #{industryScore}, #{advantages}, #{disadvantages}, #{suggestions},
+            #{analysisReport}, #{modelName}, #{tokenUsage}
+            <if test="createdAt != null">, #{createdAt}</if>
+            <if test="updatedAt != null">, #{updatedAt}</if>
+        )
+    </insert>
+    
+    <!-- 根据ID查询 -->
+    <select id="selectById" resultType="org.example.recsystem.module.ai.entity.MatchAnalysis">
+        SELECT * FROM match_analysis WHERE id = #{id}
+    </select>
+    
+    <!-- 根据投递ID查询 -->
+    <select id="selectByApplicationId" resultType="org.example.recsystem.module.ai.entity.MatchAnalysis">
+        SELECT * FROM match_analysis WHERE application_id = #{applicationId}
+    </select>
+    
+    <!-- 更新匹配分析 -->
+    <update id="updateById">
+        UPDATE match_analysis
+        <set>
+            <if test="applicationId != null">application_id = #{applicationId},</if>
+            <if test="jobId != null">job_id = #{jobId},</if>
+            <if test="resumeId != null">resume_id = #{resumeId},</if>
+            <if test="overallScore != null">overall_score = #{overallScore},</if>
+            <if test="skillScore != null">skill_score = #{skillScore},</if>
+            <if test="experienceScore != null">experience_score = #{experienceScore},</if>
+            <if test="educationScore != null">education_score = #{educationScore},</if>
+            <if test="industryScore != null">industry_score = #{industryScore},</if>
+            <if test="advantages != null">advantages = #{advantages},</if>
+            <if test="disadvantages != null">disadvantages = #{disadvantages},</if>
+            <if test="suggestions != null">suggestions = #{suggestions},</if>
+            <if test="analysisReport != null">analysis_report = #{analysisReport},</if>
+            <if test="modelName != null">model_name = #{modelName},</if>
+            <if test="tokenUsage != null">token_usage = #{tokenUsage},</if>
+            <if test="updatedAt != null">updated_at = #{updatedAt},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 根据岗位ID查询 -->
+    <select id="selectByJobId" resultType="org.example.recsystem.module.ai.entity.MatchAnalysis">
+        SELECT * FROM match_analysis WHERE job_id = #{jobId} ORDER BY created_at DESC
+    </select>
+    
+    <!-- 根据简历ID查询 -->
+    <select id="selectByResumeId" resultType="org.example.recsystem.module.ai.entity.MatchAnalysis">
+        SELECT * FROM match_analysis WHERE resume_id = #{resumeId} ORDER BY created_at DESC
+    </select>
+    
+</mapper>

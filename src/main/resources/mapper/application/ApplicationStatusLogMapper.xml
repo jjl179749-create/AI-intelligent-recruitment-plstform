@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.application.mapper.ApplicationStatusLogMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="org.example.recsystem.module.application.entity.ApplicationStatusLog">
+        <id column="id" property="id"/>
+        <result column="application_id" property="applicationId"/>
+        <result column="old_status" property="oldStatus"/>
+        <result column="new_status" property="newStatus"/>
+        <result column="operator_id" property="operatorId"/>
+        <result column="operator_type" property="operatorType"/>
+        <result column="remark" property="remark"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+    
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, application_id, old_status, new_status, operator_id, operator_type, remark, created_at
+    </sql>
+    
+    <!-- 插入状态日志 -->
+    <insert id="insert" parameterType="org.example.recsystem.module.application.entity.ApplicationStatusLog" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO application_status_log (
+            application_id, old_status, new_status, operator_id, operator_type, remark
+        ) VALUES (
+            #{applicationId}, #{oldStatus}, #{newStatus}, #{operatorId}, #{operatorType}, #{remark}
+        )
+    </insert>
+    
+    <!-- 根据ID查询状态日志 -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM application_status_log
+        WHERE id = #{id}
+    </select>
+    
+    <!-- 查询投递的状态历史（按时间排序） -->
+    <select id="selectByApplicationId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM application_status_log
+        WHERE application_id = #{applicationId}
+        ORDER BY created_at ASC
+    </select>
+</mapper>

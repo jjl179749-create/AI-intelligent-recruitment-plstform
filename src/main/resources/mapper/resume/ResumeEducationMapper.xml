@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.resume.mapper.ResumeEducationMapper">
+    
+    <resultMap id="BaseResultMap" type="org.example.recsystem.module.resume.entity.ResumeEducation">
+        <id column="id" property="id"/>
+        <result column="resume_id" property="resumeId"/>
+        <result column="school" property="school"/>
+        <result column="major" property="major"/>
+        <result column="degree" property="degree"/>
+        <result column="start_date" property="startDate"/>
+        <result column="end_date" property="endDate"/>
+        <result column="gpa" property="gpa"/>
+        <result column="description" property="description"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+    
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, resume_id, school, major, degree, start_date, end_date, gpa, description, sort_order, created_at, updated_at
+    </sql>
+    
+    <!-- 插入教育经历 -->
+    <insert id="insert" parameterType="org.example.recsystem.module.resume.entity.ResumeEducation" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO resume_education (
+            resume_id, school, major, degree, start_date, end_date, gpa, description, sort_order
+        ) VALUES (
+            #{resumeId}, #{school}, #{major}, #{degree}, #{startDate}, #{endDate}, #{gpa}, #{description}, #{sortOrder}
+        )
+    </insert>
+    
+    <!-- 批量插入教育经历 -->
+    <insert id="batchInsert">
+        INSERT INTO resume_education (resume_id, school, major, degree, start_date, end_date, gpa, description, sort_order)
+        VALUES
+        <foreach collection="educations" item="edu" separator=",">
+            (#{edu.resumeId}, #{edu.school}, #{edu.major}, #{edu.degree}, #{edu.startDate}, #{edu.endDate}, #{edu.gpa}, #{edu.description}, #{edu.sortOrder})
+        </foreach>
+    </insert>
+    
+    <!-- 根据简历ID查询教育经历 -->
+    <select id="selectByResumeId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM resume_education
+        WHERE resume_id = #{resumeId}
+        ORDER BY sort_order ASC, created_at ASC
+    </select>
+    
+    <!-- 根据ID查询 -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM resume_education
+        WHERE id = #{id}
+    </select>
+    
+    <!-- 更新教育经历 -->
+    <update id="updateById" parameterType="org.example.recsystem.module.resume.entity.ResumeEducation">
+        UPDATE resume_education
+        <set>
+            <if test="school != null">school = #{school},</if>
+            <if test="major != null">major = #{major},</if>
+            <if test="degree != null">degree = #{degree},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="gpa != null">gpa = #{gpa},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 删除教育经历 -->
+    <delete id="deleteById">
+        DELETE FROM resume_education WHERE id = #{id}
+    </delete>
+    
+    <!-- 删除简历的所有教育经历 -->
+    <delete id="deleteByResumeId">
+        DELETE FROM resume_education WHERE resume_id = #{resumeId}
+    </delete>
+    
+</mapper>

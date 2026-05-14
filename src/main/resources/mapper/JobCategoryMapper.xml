@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.job.mapper.JobCategoryMapper">
+    
+    <resultMap id="BaseResultMap" type="org.example.recsystem.module.job.entity.JobCategory">
+        <id column="id" property="id"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="name" property="name"/>
+        <result column="level" property="level"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="icon" property="icon"/>
+        <result column="is_active" property="isActive"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+    
+    <!-- 查询所有启用的分类 -->
+    <select id="selectActiveCategories" resultMap="BaseResultMap">
+        SELECT * FROM job_category
+        WHERE is_active = 1
+        ORDER BY parent_id, sort_order
+    </select>
+    
+    <!-- 根据ID查询分类 -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM job_category
+        WHERE id = #{id}
+    </select>
+    
+    <!-- 根据父ID查询子分类 -->
+    <select id="selectByParentId" resultMap="BaseResultMap">
+        SELECT * FROM job_category
+        WHERE parent_id = #{parentId} AND is_active = 1
+        ORDER BY sort_order
+    </select>
+    
+</mapper>

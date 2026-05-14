@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.ai.mapper.AiQuotaMapper">
+    
+    <!-- 插入配额 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO ai_quota(
+            user_id, quota_type, daily_limit, used_today, last_reset_date, total_used
+            <if test="updatedAt != null">, updated_at</if>
+        ) VALUES (
+            #{userId}, #{quotaType}, #{dailyLimit}, #{usedToday}, #{lastResetDate}, #{totalUsed}
+            <if test="updatedAt != null">, #{updatedAt}</if>
+        )
+    </insert>
+    
+    <!-- 根据ID查询 -->
+    <select id="selectById" resultType="org.example.recsystem.module.ai.entity.AiQuota">
+        SELECT * FROM ai_quota WHERE id = #{id}
+    </select>
+    
+    <!-- 根据用户ID和类型查询 -->
+    <select id="selectByUserIdAndType" resultType="org.example.recsystem.module.ai.entity.AiQuota">
+        SELECT * FROM ai_quota WHERE user_id = #{userId} AND quota_type = #{quotaType}
+    </select>
+    
+    <!-- 更新配额 -->
+    <update id="updateById">
+        UPDATE ai_quota
+        <set>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="quotaType != null">quota_type = #{quotaType},</if>
+            <if test="dailyLimit != null">daily_limit = #{dailyLimit},</if>
+            <if test="usedToday != null">used_today = #{usedToday},</if>
+            <if test="lastResetDate != null">last_reset_date = #{lastResetDate},</if>
+            <if test="totalUsed != null">total_used = #{totalUsed},</if>
+            <if test="updatedAt != null">updated_at = #{updatedAt},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    
+</mapper>

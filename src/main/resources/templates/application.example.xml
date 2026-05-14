@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+  AI智能招聘平台 - 配置文件示例
+  使用前请复制为 application.yaml 并根据实际情况修改敏感信息
+-->
+<configuration>
+  <!-- 此文件为 YAML 配置示例，请以 YAML 格式为准 -->
+  <!-- 
+  配置说明：
+  1. 复制 src/main/resources/application.yaml.example 为 application.yaml
+  2. 根据实际情况修改以下配置项：
+     - 数据库连接信息（用户名、密码）
+     - Redis 连接信息
+     - RabbitMQ 连接信息
+     - JWT 密钥
+     - MinIO 访问密钥
+     - AI 服务 API 密钥
+  
+  所有敏感配置项都支持通过环境变量覆盖：
+  - DB_USERNAME, DB_PASSWORD: 数据库用户名和密码
+  - REDIS_HOST, REDIS_PORT, REDIS_PASSWORD: Redis 配置
+  - RABBITMQ_HOST, RABBITMQ_PORT, RABBITMQ_USERNAME, RABBITMQ_PASSWORD: RabbitMQ 配置
+  - JWT_SECRET: JWT 签名密钥
+  - MINIO_ENDPOINT, MINIO_ACCESS_KEY, MINIO_SECRET_KEY: MinIO 配置
+  - VOLCENGINE_API_KEY: 火山引擎 API 密钥
+  - OPENAI_API_KEY: OpenAI API 密钥
+  
+  环境变量优先级高于配置文件中的默认值
+  -->
+</configuration>

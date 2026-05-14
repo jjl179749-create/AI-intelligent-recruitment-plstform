@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.resume.mapper.ResumeMapper">
+    
+    <resultMap id="BaseResultMap" type="org.example.recsystem.module.resume.entity.Resume">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="name" property="name"/>
+        <result column="real_name" property="realName"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="gender" property="gender"/>
+        <result column="age" property="age"/>
+        <result column="birthday" property="birthday"/>
+        <result column="city" property="city"/>
+        <result column="address" property="address"/>
+        <result column="work_years" property="workYears"/>
+        <result column="education_level" property="educationLevel"/>
+        <result column="expected_salary_min" property="expectedSalaryMin"/>
+        <result column="expected_salary_max" property="expectedSalaryMax"/>
+        <result column="expected_city" property="expectedCity"/>
+        <result column="expected_position" property="expectedPosition"/>
+        <result column="self_introduction" property="selfIntroduction"/>
+        <result column="avatar" property="avatar"/>
+        <result column="attachment_url" property="attachmentUrl"/>
+        <result column="template_id" property="templateId"/>
+        <result column="is_default" property="isDefault"/>
+        <result column="completeness_score" property="completenessScore"/>
+        <result column="status" property="status"/>
+        <result column="parsed_data" property="parsedData"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+    
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, user_id, name, real_name, phone, email, gender, age, birthday, city, address,
+        work_years, education_level, expected_salary_min, expected_salary_max, expected_city,
+        expected_position, self_introduction, avatar, attachment_url, template_id, is_default,
+        completeness_score, status, parsed_data, created_at, updated_at, deleted
+    </sql>
+    
+    <!-- 插入简历 -->
+    <insert id="insert" parameterType="org.example.recsystem.module.resume.entity.Resume" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO resume (
+            user_id, name, real_name, phone, email, gender, age, birthday, city, address,
+            work_years, education_level, expected_salary_min, expected_salary_max, expected_city,
+            expected_position, self_introduction, avatar, attachment_url, template_id, is_default,
+            completeness_score, status, parsed_data
+        ) VALUES (
+            #{userId}, #{name}, #{realName}, #{phone}, #{email}, #{gender}, #{age}, #{birthday}, #{city}, #{address},
+            #{workYears}, #{educationLevel}, #{expectedSalaryMin}, #{expectedSalaryMax}, #{expectedCity},
+            #{expectedPosition}, #{selfIntroduction}, #{avatar}, #{attachmentUrl}, #{templateId}, #{isDefault},
+            #{completenessScore}, #{status}, #{parsedData}
+        )
+    </insert>
+    
+    <!-- 根据ID查询 -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM resume
+        WHERE id = #{id} AND deleted = 0
+    </select>
+    
+    <!-- 更新简历 -->
+    <update id="updateById" parameterType="org.example.recsystem.module.resume.entity.Resume">
+        UPDATE resume
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="age != null">age = #{age},</if>
+            <if test="birthday != null">birthday = #{birthday},</if>
+            <if test="city != null">city = #{city},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="workYears != null">work_years = #{workYears},</if>
+            <if test="educationLevel != null">education_level = #{educationLevel},</if>
+            <if test="expectedSalaryMin != null">expected_salary_min = #{expectedSalaryMin},</if>
+            <if test="expectedSalaryMax != null">expected_salary_max = #{expectedSalaryMax},</if>
+            <if test="expectedCity != null">expected_city = #{expectedCity},</if>
+            <if test="expectedPosition != null">expected_position = #{expectedPosition},</if>
+            <if test="selfIntroduction != null">self_introduction = #{selfIntroduction},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="attachmentUrl != null">attachment_url = #{attachmentUrl},</if>
+            <if test="templateId != null">template_id = #{templateId},</if>
+            <if test="isDefault != null">is_default = #{isDefault},</if>
+            <if test="completenessScore != null">completeness_score = #{completenessScore},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="parsedData != null">parsed_data = #{parsedData},</if>
+        </set>
+        WHERE id = #{id} AND deleted = 0
+    </update>
+    
+    <!-- 逻辑删除 -->
+    <update id="deleteById">
+        UPDATE resume SET deleted = 1 WHERE id = #{id}
+    </update>
+    
+    <!-- 获取用户的默认简历 -->
+    <select id="selectDefaultByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM resume
+        WHERE user_id = #{userId} AND is_default = 1 AND deleted = 0
+        LIMIT 1
+    </select>
+    
+    <!-- 获取用户的简历列表 -->
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM resume
+        WHERE user_id = #{userId} AND deleted = 0
+        ORDER BY created_at DESC
+    </select>
+    
+    <!-- 取消其他简历的默认状态 -->
+    <update id="cancelDefaultStatus">
+        UPDATE resume SET is_default = 0
+        WHERE user_id = #{userId} AND deleted = 0
+    </update>
+    
+    <!-- 查询完整简历（包含子表数据） -->
+    <resultMap id="FullResultMap" type="org.example.recsystem.module.resume.entity.Resume" extends="BaseResultMap">
+        <collection property="educations" ofType="org.example.recsystem.module.resume.entity.ResumeEducation"
+                    select="org.example.recsystem.module.resume.mapper.ResumeEducationMapper.selectByResumeId"
+                    column="id"/>
+        <collection property="workExperiences" ofType="org.example.recsystem.module.resume.entity.ResumeWorkExperience"
+                    select="org.example.recsystem.module.resume.mapper.ResumeWorkExperienceMapper.selectByResumeId"
+                    column="id"/>
+        <collection property="projects" ofType="org.example.recsystem.module.resume.entity.ResumeProject"
+                    select="org.example.recsystem.module.resume.mapper.ResumeProjectMapper.selectByResumeId"
+                    column="id"/>
+        <collection property="skills" ofType="org.example.recsystem.module.resume.entity.ResumeSkill"
+                    select="org.example.recsystem.module.resume.mapper.ResumeSkillMapper.selectByResumeId"
+                    column="id"/>
+        <collection property="certificates" ofType="org.example.recsystem.module.resume.entity.ResumeCertificate"
+                    select="org.example.recsystem.module.resume.mapper.ResumeCertificateMapper.selectByResumeId"
+                    column="id"/>
+    </resultMap>
+    
+    <select id="selectFullById" resultMap="FullResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM resume
+        WHERE id = #{id} AND deleted = 0
+    </select>
+    
+</mapper>

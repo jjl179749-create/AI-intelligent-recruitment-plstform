@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.user.mapper.EducationMapper">
+    
+    <!-- 插入教育经历 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO education(
+            user_id, school, major, degree, start_date, end_date,
+            gpa, description, sort_order, created_at, updated_at
+        ) VALUES (
+            #{userId}, #{school}, #{major}, #{degree}, #{startDate}, #{endDate},
+            #{gpa}, #{description}, #{sortOrder}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+    
+    <!-- 更新教育经历 -->
+    <update id="updateById">
+        UPDATE education SET
+            school = #{school},
+            major = #{major},
+            degree = #{degree},
+            start_date = #{startDate},
+            end_date = #{endDate},
+            gpa = #{gpa},
+            description = #{description},
+            sort_order = #{sortOrder},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+    
+</mapper>

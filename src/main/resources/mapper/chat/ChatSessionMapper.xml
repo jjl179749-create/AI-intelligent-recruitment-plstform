@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.recsystem.module.chat.mapper.ChatSessionMapper">
+    
+    <!-- ResultMap映射 -->
+    <resultMap id="BaseResultMap" type="org.example.recsystem.module.chat.entity.ChatSession">
+        <id column="id" property="id"/>
+        <result column="session_id" property="sessionId"/>
+        <result column="job_seeker_id" property="jobSeekerId"/>
+        <result column="hr_id" property="hrId"/>
+        <result column="job_id" property="jobId"/>
+        <result column="application_id" property="applicationId"/>
+        <result column="status" property="status"/>
+        <result column="last_message" property="lastMessage"/>
+        <result column="last_message_time" property="lastMessageTime"/>
+        <result column="seeker_unread_count" property="seekerUnreadCount"/>
+        <result column="hr_unread_count" property="hrUnreadCount"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+    
+    <!-- 带关联信息的ResultMap -->
+    <resultMap id="WithUserInfoResultMap" type="org.example.recsystem.module.chat.entity.ChatSession" extends="BaseResultMap">
+        <result column="other_user_id" property="otherUserId"/>
+        <result column="other_user_name" property="otherUserName"/>
+        <result column="other_user_avatar" property="otherUserAvatar"/>
+        <result column="job_title" property="jobTitle"/>
+    </resultMap>
+    
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, session_id, job_seeker_id, hr_id, job_id, application_id, status,
+        last_message, last_message_time, seeker_unread_count, hr_unread_count,
+        created_at, updated_at
+    </sql>
+    
+    <!-- 根据会话ID查询 -->
+    <select id="selectBySessionId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM chat_session
+        WHERE session_id = #{sessionId}
+    </select>
+    
+    <!-- 根据会话ID查询（含用户和岗位信息） -->
+    <select id="selectBySessionIdWithUserInfo" resultMap="WithUserInfoResultMap">
+        SELECT cs.*,
+               CASE
+                   WHEN cs.job_seeker_id = #{userId} THEN cs.hr_id
+                   ELSE cs.job_seeker_id
+               END AS other_user_id,
+               u.username AS other_user_name,
+               u.avatar AS other_user_avatar,
+               j.title AS job_title
+        FROM chat_session cs
+        LEFT JOIN user u ON (
+            CASE
+                WHEN cs.job_seeker_id = #{userId} THEN cs.hr_id
+                ELSE cs.job_seeker_id
+            END = u.id
+        )
+        LEFT JOIN job j ON cs.job_id = j.id
+        WHERE cs.session_id = #{sessionId}
+    </select>
+    
+    <!-- 查询用户的会话列表（含对方用户信息和岗位信息） -->
+    <select id="selectByUserId" resultMap="WithUserInfoResultMap">
+        SELECT cs.*,
+               CASE
+                   WHEN cs.job_seeker_id = #{userId} THEN cs.hr_id
+                   ELSE cs.job_seeker_id
+               END AS other_user_id,
+               u.username AS other_user_name,
+               u.avatar AS other_user_avatar,
+               j.title AS job_title
+        FROM chat_session cs
+        LEFT JOIN user u ON (
+            CASE
+                WHEN cs.job_seeker_id = #{userId} THEN cs.hr_id
+                ELSE cs.job_seeker_id
+            END = u.id
+        )
+        LEFT JOIN job j ON cs.job_id = j.id
+        WHERE (cs.job_seeker_id = #{userId} OR cs.hr_id = #{userId})
+        ORDER BY cs.last_message_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    
+    <!-- 查询特定会话（根据求职者和HR及岗位） -->
+    <select id="selectByUsersAndJob" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM chat_session
+        WHERE job_seeker_id = #{seekerId}
+          AND hr_id = #{hrId}
+          AND (job_id = #{jobId} OR (job_id IS NULL AND #{jobId} IS NULL))
+        LIMIT 1
+    </select>
+    
+    <!-- 更新最后消息 -->
+    <update id="updateLastMessage">
+        UPDATE chat_session
+        SET last_message = #{lastMessage},
+            last_message_time = #{lastMessageTime},
+            updated_at = NOW()
+        WHERE session_id = #{sessionId}
+    </update>
+    
+    <!-- 更新未读数 -->
+    <update id="updateUnreadCount">
+        UPDATE chat_session
+        SET seeker_unread_count = CASE 
+                                      WHEN job_seeker_id = #{userId} THEN GREATEST(seeker_unread_count + #{increment}, 0)
+                                      ELSE seeker_unread_count
+                                  END,
+            hr_unread_count = CASE 
+                                  WHEN hr_id = #{userId} THEN GREATEST(hr_unread_count + #{increment}, 0)
+                                  ELSE hr_unread_count
+                              END,
+            updated_at = NOW()
+        WHERE session_id = #{sessionId}
+          AND (job_seeker_id = #{userId} OR hr_id = #{userId})
+    </update>
+    
+    <!-- 重置未读数为0 -->
+    <update id="resetUnreadCount">
+        UPDATE chat_session
+        SET seeker_unread_count = CASE 
+                                      WHEN job_seeker_id = #{userId} THEN 0
+                                      ELSE seeker_unread_count
+                                  END,
+            hr_unread_count = CASE 
+                                  WHEN hr_id = #{userId} THEN 0
+                                  ELSE hr_unread_count
+                              END,
+            updated_at = NOW()
+        WHERE session_id = #{sessionId}
+    </update>
+    
+    <!-- 更新会话状态 -->
+    <update id="updateStatus">
+        UPDATE chat_session
+        SET status = #{status},
+            updated_at = NOW()
+        WHERE session_id = #{sessionId}
+    </update>
+    
+    <!-- 插入会话 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO chat_session(
+            session_id, job_seeker_id, hr_id, job_id, application_id,
+            status, seeker_unread_count, hr_unread_count,
+            created_at, updated_at
+        ) VALUES (
+            #{sessionId}, #{jobSeekerId}, #{hrId}, #{jobId}, #{applicationId},
+            #{status}, #{seekerUnreadCount}, #{hrUnreadCount},
+            #{createdAt}, #{updatedAt}
+        )
+    </insert>
+    
+</mapper>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.application.mapper.InterviewScheduleMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="org.example.recsystem.module.application.entity.InterviewSchedule">
+        <id column="id" property="id"/>
+        <result column="application_id" property="applicationId"/>
+        <result column="interview_time" property="interviewTime"/>
+        <result column="duration" property="duration"/>
+        <result column="location" property="location"/>
+        <result column="form" property="form"/>
+        <result column="meeting_link" property="meetingLink"/>
+        <result column="interviewer" property="interviewer"/>
+        <result column="contact_phone" property="contactPhone"/>
+        <result column="remark" property="remark"/>
+        <result column="status" property="status"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+    
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, application_id, interview_time, duration, location, form, meeting_link,
+        interviewer, contact_phone, remark, status, created_by, created_at, updated_at
+    </sql>
+    
+    <!-- 插入面试安排 -->
+    <insert id="insert" parameterType="org.example.recsystem.module.application.entity.InterviewSchedule" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO interview_schedule (
+            application_id, interview_time, duration, location, form, meeting_link,
+            interviewer, contact_phone, remark, status, created_by
+        ) VALUES (
+            #{applicationId}, #{interviewTime}, #{duration}, #{location}, #{form}, #{meetingLink},
+            #{interviewer}, #{contactPhone}, #{remark}, #{status}, #{createdBy}
+        )
+    </insert>
+    
+    <!-- 根据ID查询面试安排 -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM interview_schedule
+        WHERE id = #{id}
+    </select>
+    
+    <!-- 更新面试安排 -->
+    <update id="updateById" parameterType="org.example.recsystem.module.application.entity.InterviewSchedule">
+        UPDATE interview_schedule
+        <set>
+            <if test="interviewTime != null">interview_time = #{interviewTime},</if>
+            <if test="duration != null">duration = #{duration},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="form != null">form = #{form},</if>
+            <if test="meetingLink != null">meeting_link = #{meetingLink},</if>
+            <if test="interviewer != null">interviewer = #{interviewer},</if>
+            <if test="contactPhone != null">contact_phone = #{contactPhone},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 删除面试安排 -->
+    <delete id="deleteById">
+        DELETE FROM interview_schedule WHERE id = #{id}
+    </delete>
+    
+    <!-- 查询投递的面试安排 -->
+    <select id="selectByApplicationId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM interview_schedule
+        WHERE application_id = #{applicationId}
+        ORDER BY interview_time ASC
+    </select>
+</mapper>

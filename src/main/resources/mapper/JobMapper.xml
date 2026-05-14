@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.job.mapper.JobMapper">
+    
+    <!-- 结果映射（包含企业名称） -->
+    <resultMap id="BaseResultMap" type="org.example.recsystem.module.job.entity.Job">
+        <id column="id" property="id"/>
+        <result column="company_id" property="companyId"/>
+        <result column="title" property="title"/>
+        <result column="description" property="description"/>
+        <result column="requirements" property="requirements"/>
+        <result column="salary_min" property="salaryMin"/>
+        <result column="salary_max" property="salaryMax"/>
+        <result column="salary_unit" property="salaryUnit"/>
+        <result column="city" property="city"/>
+        <result column="address" property="address"/>
+        <result column="experience_required" property="experienceRequired"/>
+        <result column="education_required" property="educationRequired"/>
+        <result column="recruit_number" property="recruitNumber"/>
+        <result column="job_type" property="jobType"/>
+        <result column="welfare" property="welfare"/>
+        <result column="tags" property="tags"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="status" property="status"/>
+        <result column="refresh_time" property="refreshTime"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="apply_count" property="applyCount"/>
+        <result column="deadline" property="deadline"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deleted" property="deleted"/>
+        <!-- 非数据库字段，通过JOIN查询获取 -->
+        <result column="company_name" property="companyName"/>
+        <result column="category_name" property="categoryName"/>
+    </resultMap>
+    
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, company_id, title, description, requirements, salary_min, salary_max, 
+        salary_unit, city, address, experience_required, education_required, 
+        recruit_number, job_type, welfare, tags, category_id, status, refresh_time, 
+        view_count, apply_count, deadline, created_by, created_at, updated_at, deleted
+    </sql>
+    
+    <!-- 插入岗位 -->
+    <insert id="insert" parameterType="org.example.recsystem.module.job.entity.Job" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO job (
+            company_id, title, description, requirements, salary_min, salary_max,
+            salary_unit, city, address, experience_required, education_required,
+            recruit_number, job_type, welfare, tags, category_id, status,
+            refresh_time, view_count, apply_count, deadline, created_by
+        ) VALUES (
+            #{companyId}, #{title}, #{description}, #{requirements}, #{salaryMin}, #{salaryMax},
+            #{salaryUnit}, #{city}, #{address}, #{experienceRequired}, #{educationRequired},
+            #{recruitNumber}, #{jobType}, #{welfare}, #{tags}, #{categoryId}, #{status},
+            #{refreshTime}, #{viewCount}, #{applyCount}, #{deadline}, #{createdBy}
+        )
+    </insert>
+    
+    <!-- 根据ID查询（包含企业名称） -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT j.*, ep.company_name, c.name as category_name
+        FROM job j
+        LEFT JOIN enterprise_profile ep ON j.company_id = ep.id
+        LEFT JOIN job_category c ON j.category_id = c.id
+        WHERE j.id = #{id} AND j.deleted = 0
+    </select>
+    
+    <!-- 更新岗位 -->
+    <update id="updateById" parameterType="org.example.recsystem.module.job.entity.Job">
+        UPDATE job
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="requirements != null">requirements = #{requirements},</if>
+            <if test="salaryMin != null">salary_min = #{salaryMin},</if>
+            <if test="salaryMax != null">salary_max = #{salaryMax},</if>
+            <if test="salaryUnit != null">salary_unit = #{salaryUnit},</if>
+            <if test="city != null">city = #{city},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="experienceRequired != null">experience_required = #{experienceRequired},</if>
+            <if test="educationRequired != null">education_required = #{educationRequired},</if>
+            <if test="recruitNumber != null">recruit_number = #{recruitNumber},</if>
+            <if test="jobType != null">job_type = #{jobType},</if>
+            <if test="welfare != null">welfare = #{welfare},</if>
+            <if test="tags != null">tags = #{tags},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="refreshTime != null">refresh_time = #{refreshTime},</if>
+            <if test="deadline != null">deadline = #{deadline},</if>
+        </set>
+        WHERE id = #{id} AND deleted = 0
+    </update>
+    
+    <!-- 逻辑删除 -->
+    <update id="deleteById">
+        UPDATE job SET deleted = 1 WHERE id = #{id}
+    </update>
+    
+    <!-- 分页搜索岗位（包含企业名称） -->
+    <select id="searchJobs" resultMap="BaseResultMap">
+        SELECT j.*, ep.company_name, c.name as category_name
+        FROM job j
+        LEFT JOIN enterprise_profile ep ON j.company_id = ep.id
+        LEFT JOIN job_category c ON j.category_id = c.id
+        WHERE j.status = 1 AND j.deleted = 0
+        <if test="request.keyword != null and request.keyword != ''">
+            AND (j.title LIKE CONCAT('%', #{request.keyword}, '%') 
+                 OR j.description LIKE CONCAT('%', #{request.keyword}, '%'))
+        </if>
+        <if test="request.city != null and request.city != ''">
+            AND j.city = #{request.city}
+        </if>
+        <if test="request.categoryId != null">
+            AND j.category_id = #{request.categoryId}
+        </if>
+        <if test="request.salaryMin != null">
+            AND j.salary_min &gt;= #{request.salaryMin}
+        </if>
+        <if test="request.salaryMax != null">
+            AND j.salary_max &lt;= #{request.salaryMax}
+        </if>
+        <if test="request.experienceRequired != null and request.experienceRequired != ''">
+            AND j.experience_required = #{request.experienceRequired}
+        </if>
+        <if test="request.educationRequired != null and request.educationRequired != ''">
+            AND j.education_required = #{request.educationRequired}
+        </if>
+        <if test="request.jobType != null and request.jobType != ''">
+            AND j.job_type = #{request.jobType}
+        </if>
+        ORDER BY 
+        <choose>
+            <when test="request.sortBy == 'salary'">
+                j.salary_max ${request.sortOrder}, j.salary_min ${request.sortOrder}
+            </when>
+            <when test="request.sortBy == 'view_count'">
+                j.view_count ${request.sortOrder}
+            </when>
+            <otherwise>
+                j.refresh_time DESC, j.created_at DESC
+            </otherwise>
+        </choose>
+        LIMIT #{offset}, #{limit}
+    </select>
+    
+    <!-- 搜索岗位总数 -->
+    <select id="countSearchJobs" resultType="long">
+        SELECT COUNT(*)
+        FROM job j
+        WHERE j.status = 1 AND j.deleted = 0
+        <if test="request.keyword != null and request.keyword != ''">
+            AND (j.title LIKE CONCAT('%', #{request.keyword}, '%') 
+                 OR j.description LIKE CONCAT('%', #{request.keyword}, '%'))
+        </if>
+        <if test="request.city != null and request.city != ''">
+            AND j.city = #{request.city}
+        </if>
+        <if test="request.categoryId != null">
+            AND j.category_id = #{request.categoryId}
+        </if>
+        <if test="request.salaryMin != null">
+            AND j.salary_min &gt;= #{request.salaryMin}
+        </if>
+        <if test="request.salaryMax != null">
+            AND j.salary_max &lt;= #{request.salaryMax}
+        </if>
+        <if test="request.experienceRequired != null and request.experienceRequired != ''">
+            AND j.experience_required = #{request.experienceRequired}
+        </if>
+        <if test="request.educationRequired != null and request.educationRequired != ''">
+            AND j.education_required = #{request.educationRequired}
+        </if>
+        <if test="request.jobType != null and request.jobType != ''">
+            AND j.job_type = #{request.jobType}
+        </if>
+    </select>
+    
+    <!-- 增加浏览量 -->
+    <update id="incrementViewCount">
+        UPDATE job SET view_count = view_count + 1 WHERE id = #{jobId}
+    </update>
+    
+    <!-- 增加投递数 -->
+    <update id="incrementApplyCount">
+        UPDATE job SET apply_count = apply_count + 1 WHERE id = #{jobId}
+    </update>
+    
+    <!-- 获取热门岗位（包含企业名称） -->
+    <select id="getHotJobs" resultMap="BaseResultMap">
+        SELECT j.*, ep.company_name, c.name as category_name
+        FROM job j
+        LEFT JOIN enterprise_profile ep ON j.company_id = ep.id
+        LEFT JOIN job_category c ON j.category_id = c.id
+        WHERE j.status = 1 AND j.deleted = 0
+        ORDER BY j.view_count DESC, j.apply_count DESC, j.refresh_time DESC
+        LIMIT #{limit}
+    </select>
+    
+    <!-- 根据技能标签搜索岗位（包含企业名称） -->
+    <select id="searchBySkills" resultMap="BaseResultMap">
+        SELECT DISTINCT j.*, ep.company_name, c.name as category_name
+        FROM job j
+        INNER JOIN job_skill_tag t ON j.id = t.job_id
+        LEFT JOIN enterprise_profile ep ON j.company_id = ep.id
+        LEFT JOIN job_category c ON j.category_id = c.id
+        WHERE j.status = 1 AND j.deleted = 0
+        AND t.skill_name IN
+        <foreach collection="skills" item="skill" open="(" separator="," close=")">
+            #{skill}
+        </foreach>
+        ORDER BY j.refresh_time DESC
+        LIMIT #{limit}
+    </select>
+    
+    <!-- 获取企业发布的岗位列表（包含企业名称） -->
+    <select id="selectByCompanyId" resultMap="BaseResultMap">
+        SELECT j.*, ep.company_name, c.name as category_name
+        FROM job j
+        LEFT JOIN enterprise_profile ep ON j.company_id = ep.id
+        LEFT JOIN job_category c ON j.category_id = c.id
+        WHERE j.company_id = #{companyId} AND j.deleted = 0
+        ORDER BY j.created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+    
+    <!-- 统计企业岗位数量 -->
+    <select id="countByCompanyId" resultType="long">
+        SELECT COUNT(*)
+        FROM job
+        WHERE company_id = #{companyId} AND deleted = 0
+    </select>
+    
+</mapper>

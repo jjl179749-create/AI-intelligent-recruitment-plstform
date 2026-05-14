@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.ai.mapper.ResumeOptimizationMapper">
+    
+    <!-- 插入优化记录 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO resume_optimization(
+            resume_id, user_id, optimization_type, original_content, optimized_content,
+            suggestions, is_accepted, model_name, token_usage
+            <if test="createdAt != null">, created_at</if>
+        ) VALUES (
+            #{resumeId}, #{userId}, #{optimizationType}, #{originalContent}, #{optimizedContent},
+            #{suggestions}, #{isAccepted}, #{modelName}, #{tokenUsage}
+            <if test="createdAt != null">, #{createdAt}</if>
+        )
+    </insert>
+    
+    <!-- 根据ID查询 -->
+    <select id="selectById" resultType="org.example.recsystem.module.ai.entity.ResumeOptimization">
+        SELECT * FROM resume_optimization WHERE id = #{id}
+    </select>
+    
+    <!-- 更新优化记录 -->
+    <update id="updateById">
+        UPDATE resume_optimization
+        <set>
+            <if test="resumeId != null">resume_id = #{resumeId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="optimizationType != null">optimization_type = #{optimizationType},</if>
+            <if test="originalContent != null">original_content = #{originalContent},</if>
+            <if test="optimizedContent != null">optimized_content = #{optimizedContent},</if>
+            <if test="suggestions != null">suggestions = #{suggestions},</if>
+            <if test="isAccepted != null">is_accepted = #{isAccepted},</if>
+            <if test="modelName != null">model_name = #{modelName},</if>
+            <if test="tokenUsage != null">token_usage = #{tokenUsage},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 根据简历ID查询 -->
+    <select id="selectByResumeId" resultType="org.example.recsystem.module.ai.entity.ResumeOptimization">
+        SELECT * FROM resume_optimization WHERE resume_id = #{resumeId} ORDER BY created_at DESC
+    </select>
+    
+    <!-- 根据用户ID查询 -->
+    <select id="selectByUserId" resultType="org.example.recsystem.module.ai.entity.ResumeOptimization">
+        SELECT * FROM resume_optimization WHERE user_id = #{userId} ORDER BY created_at DESC
+    </select>
+    
+</mapper>

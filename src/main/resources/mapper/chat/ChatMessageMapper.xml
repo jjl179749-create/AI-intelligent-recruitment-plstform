@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.recsystem.module.chat.mapper.ChatMessageMapper">
+    
+    <!-- ResultMap映射 -->
+    <resultMap id="BaseResultMap" type="org.example.recsystem.module.chat.entity.ChatMessage">
+        <id column="id" property="id"/>
+        <result column="session_id" property="sessionId"/>
+        <result column="sender_id" property="senderId"/>
+        <result column="receiver_id" property="receiverId"/>
+        <result column="message_type" property="messageType"/>
+        <result column="content" property="content"/>
+        <result column="file_url" property="fileUrl"/>
+        <result column="file_name" property="fileName"/>
+        <result column="file_size" property="fileSize"/>
+        <result column="status" property="status"/>
+        <result column="is_recalled" property="isRecalled"/>
+        <result column="recalled_at" property="recalledAt"/>
+        <result column="sent_at" property="sentAt"/>
+        <result column="delivered_at" property="deliveredAt"/>
+        <result column="read_at" property="readAt"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+    
+    <!-- 带发送者信息的ResultMap -->
+    <resultMap id="WithSenderResultMap" type="org.example.recsystem.module.chat.entity.ChatMessage" extends="BaseResultMap">
+        <result column="sender_name" property="senderName"/>
+        <result column="sender_avatar" property="senderAvatar"/>
+    </resultMap>
+    
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, session_id, sender_id, receiver_id, message_type, content,
+        file_url, file_name, file_size, status, is_recalled, recalled_at,
+        sent_at, delivered_at, read_at, created_at
+    </sql>
+    
+    <!-- 根据会话ID查询消息历史（分页） -->
+    <select id="selectBySessionId" resultMap="WithSenderResultMap">
+        SELECT cm.*,
+               u.username AS sender_name,
+               u.avatar AS sender_avatar
+        FROM chat_message cm
+        LEFT JOIN user u ON cm.sender_id = u.id
+        WHERE cm.session_id = #{sessionId}
+        <if test="lastMessageId != null">
+            AND cm.id &lt; #{lastMessageId}
+        </if>
+        ORDER BY cm.sent_at DESC
+        LIMIT #{limit}
+    </select>
+    
+    <!-- 更新消息状态（送达/已读） -->
+    <update id="updateStatus">
+        UPDATE chat_message
+        SET status = #{status}
+        <if test="timeField == 'delivered_at'">
+            , delivered_at = #{timeValue}
+        </if>
+        <if test="timeField == 'read_at'">
+            , read_at = #{timeValue}
+        </if>
+        WHERE id = #{messageId}
+    </update>
+    
+    <!-- 撤回消息 -->
+    <update id="updateRecalled">
+        UPDATE chat_message
+        SET is_recalled = 1,
+            recalled_at = #{recalledAt},
+            content = ''
+        WHERE id = #{messageId}
+    </update>
+    
+    <!-- 搜索消息（根据关键词） -->
+    <select id="searchByKeyword" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM chat_message
+        WHERE session_id = #{sessionId}
+          AND content LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY sent_at DESC
+    </select>
+    
+</mapper>

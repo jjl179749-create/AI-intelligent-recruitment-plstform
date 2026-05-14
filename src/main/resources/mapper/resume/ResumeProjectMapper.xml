@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.resume.mapper.ResumeProjectMapper">
+    
+    <resultMap id="BaseResultMap" type="org.example.recsystem.module.resume.entity.ResumeProject">
+        <id column="id" property="id"/>
+        <result column="resume_id" property="resumeId"/>
+        <result column="project_name" property="projectName"/>
+        <result column="role" property="role"/>
+        <result column="start_date" property="startDate"/>
+        <result column="end_date" property="endDate"/>
+        <result column="tech_stack" property="techStack"/>
+        <result column="description" property="description"/>
+        <result column="responsibilities" property="responsibilities"/>
+        <result column="achievements" property="achievements"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+    
+    <sql id="Base_Column_List">
+        id, resume_id, project_name, role, start_date, end_date, tech_stack, description, responsibilities, achievements, sort_order, created_at, updated_at
+    </sql>
+    
+    <insert id="insert" parameterType="org.example.recsystem.module.resume.entity.ResumeProject" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO resume_project (
+            resume_id, project_name, role, start_date, end_date, tech_stack, description, responsibilities, achievements, sort_order
+        ) VALUES (
+            #{resumeId}, #{projectName}, #{role}, #{startDate}, #{endDate}, #{techStack}, #{description}, #{responsibilities}, #{achievements}, #{sortOrder}
+        )
+    </insert>
+    
+    <insert id="batchInsert">
+        INSERT INTO resume_project (resume_id, project_name, role, start_date, end_date, tech_stack, description, responsibilities, achievements, sort_order)
+        VALUES
+        <foreach collection="projects" item="proj" separator=",">
+            (#{proj.resumeId}, #{proj.projectName}, #{proj.role}, #{proj.startDate}, #{proj.endDate}, #{proj.techStack}, #{proj.description}, #{proj.responsibilities}, #{proj.achievements}, #{proj.sortOrder})
+        </foreach>
+    </insert>
+    
+    <select id="selectByResumeId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM resume_project
+        WHERE resume_id = #{resumeId}
+        ORDER BY sort_order ASC, created_at ASC
+    </select>
+    
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM resume_project
+        WHERE id = #{id}
+    </select>
+    
+    <update id="updateById" parameterType="org.example.recsystem.module.resume.entity.ResumeProject">
+        UPDATE resume_project
+        <set>
+            <if test="projectName != null">project_name = #{projectName},</if>
+            <if test="role != null">role = #{role},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="techStack != null">tech_stack = #{techStack},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="responsibilities != null">responsibilities = #{responsibilities},</if>
+            <if test="achievements != null">achievements = #{achievements},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    
+    <delete id="deleteById">
+        DELETE FROM resume_project WHERE id = #{id}
+    </delete>
+    
+    <delete id="deleteByResumeId">
+        DELETE FROM resume_project WHERE resume_id = #{resumeId}
+    </delete>
+    
+</mapper>

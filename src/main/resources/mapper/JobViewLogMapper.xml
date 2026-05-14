@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.job.mapper.JobViewLogMapper">
+    
+    <resultMap id="BaseResultMap" type="org.example.recsystem.module.job.entity.JobViewLog">
+        <id column="id" property="id"/>
+        <result column="job_id" property="jobId"/>
+        <result column="user_id" property="userId"/>
+        <result column="view_time" property="viewTime"/>
+        <result column="duration" property="duration"/>
+    </resultMap>
+    
+    <!-- 插入浏览记录 -->
+    <insert id="insert" parameterType="org.example.recsystem.module.job.entity.JobViewLog">
+        INSERT INTO job_view_log (job_id, user_id, view_time, duration)
+        VALUES (#{jobId}, #{userId}, #{viewTime}, #{duration})
+    </insert>
+    
+    <!-- 统计某用户某岗位今天的浏览次数 -->
+    <select id="countByJobUserAndDate" resultType="long">
+        SELECT COUNT(*)
+        FROM job_view_log
+        WHERE job_id = #{jobId}
+        AND user_id = #{userId}
+        AND view_time &gt;= #{startTime}
+    </select>
+    
+</mapper>

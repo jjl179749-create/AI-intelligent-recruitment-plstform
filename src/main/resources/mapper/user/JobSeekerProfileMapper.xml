@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.user.mapper.JobSeekerProfileMapper">
+    
+    <!-- 插入求职者档案 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO job_seeker_profile(
+            user_id, real_name, gender, age, birthday, city, address,
+            expected_salary_min, expected_salary_max, expected_city, expected_position,
+            work_years, education_level, self_introduction,
+            is_complete, completeness_score, created_at, updated_at
+        ) VALUES (
+            #{userId}, #{realName}, #{gender}, #{age}, #{birthday}, #{city}, #{address},
+            #{expectedSalaryMin}, #{expectedSalaryMax}, #{expectedCity}, #{expectedPosition},
+            #{workYears}, #{educationLevel}, #{selfIntroduction},
+            #{isComplete}, #{completenessScore}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+    
+    <!-- 更新档案信息（根据ID） -->
+    <update id="updateById">
+        UPDATE job_seeker_profile SET
+            real_name = #{realName},
+            gender = #{gender},
+            age = #{age},
+            birthday = #{birthday},
+            city = #{city},
+            address = #{address},
+            expected_salary_min = #{expectedSalaryMin},
+            expected_salary_max = #{expectedSalaryMax},
+            expected_city = #{expectedCity},
+            expected_position = #{expectedPosition},
+            work_years = #{workYears},
+            education_level = #{educationLevel},
+            self_introduction = #{selfIntroduction},
+            is_complete = #{isComplete},
+            completeness_score = #{completenessScore},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 更新档案信息（根据用户ID） -->
+    <update id="updateByUserId">
+        UPDATE job_seeker_profile SET
+            real_name = #{realName},
+            gender = #{gender},
+            age = #{age},
+            birthday = #{birthday},
+            city = #{city},
+            address = #{address},
+            expected_salary_min = #{expectedSalaryMin},
+            expected_salary_max = #{expectedSalaryMax},
+            expected_city = #{expectedCity},
+            expected_position = #{expectedPosition},
+            work_years = #{workYears},
+            education_level = #{educationLevel},
+            self_introduction = #{selfIntroduction},
+            is_complete = #{isComplete},
+            completeness_score = #{completenessScore},
+            updated_at = #{updatedAt}
+        WHERE user_id = #{userId}
+    </update>
+    
+</mapper>

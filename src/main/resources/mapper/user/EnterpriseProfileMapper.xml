@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.user.mapper.EnterpriseProfileMapper">
+    
+    <!-- 插入企业档案 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO enterprise_profile(
+            user_id, company_name, company_size, industry, company_intro, website,
+            address, hr_name, hr_position, certification_status, certification_material,
+            created_at, updated_at
+        ) VALUES (
+            #{userId}, #{companyName}, #{companySize}, #{industry}, #{companyIntro}, #{website},
+            #{address}, #{hrName}, #{hrPosition}, #{certificationStatus}, #{certificationMaterial},
+            #{createdAt}, #{updatedAt}
+        )
+    </insert>
+    
+    <!-- 更新档案信息（根据ID） -->
+    <update id="updateById">
+        UPDATE enterprise_profile SET
+            company_name = #{companyName},
+            company_size = #{companySize},
+            industry = #{industry},
+            company_intro = #{companyIntro},
+            website = #{website},
+            address = #{address},
+            hr_name = #{hrName},
+            hr_position = #{hrPosition},
+            certification_status = #{certificationStatus},
+            certification_material = #{certificationMaterial},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 更新档案信息（根据用户ID） -->
+    <update id="updateByUserId">
+        UPDATE enterprise_profile SET
+            company_name = #{companyName},
+            company_size = #{companySize},
+            industry = #{industry},
+            company_intro = #{companyIntro},
+            website = #{website},
+            address = #{address},
+            hr_name = #{hrName},
+            hr_position = #{hrPosition},
+            certification_status = #{certificationStatus},
+            certification_material = #{certificationMaterial},
+            updated_at = #{updatedAt}
+        WHERE user_id = #{userId}
+    </update>
+    
+</mapper>

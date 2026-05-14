@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.application.mapper.ApplicationMapper">
+    
+    <!-- 结果映射（包含关联信息） -->
+    <resultMap id="BaseResultMap" type="org.example.recsystem.module.application.entity.Application">
+        <id column="id" property="id"/>
+        <result column="job_id" property="jobId"/>
+        <result column="user_id" property="userId"/>
+        <result column="resume_id" property="resumeId"/>
+        <result column="company_id" property="companyId"/>
+        <result column="status" property="status"/>
+        <result column="cover_letter" property="coverLetter"/>
+        <result column="hr_remark" property="hrRemark"/>
+        <result column="interview_time" property="interviewTime"/>
+        <result column="interview_location" property="interviewLocation"/>
+        <result column="interview_form" property="interviewForm"/>
+        <result column="reject_reason" property="rejectReason"/>
+        <result column="match_score" property="matchScore"/>
+        <result column="applied_at" property="appliedAt"/>
+        <result column="viewed_at" property="viewedAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deleted" property="deleted"/>
+        <!-- 非数据库字段，通过JOIN查询获取 -->
+        <result column="job_title" property="jobTitle"/>
+        <result column="company_name" property="companyName"/>
+        <result column="resume_name" property="resumeName"/>
+        <result column="applicant_name" property="applicantName"/>
+    </resultMap>
+    
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, job_id, user_id, resume_id, company_id, status, cover_letter, hr_remark,
+        interview_time, interview_location, interview_form, reject_reason, match_score,
+        applied_at, viewed_at, updated_at, deleted
+    </sql>
+    
+    <!-- 插入投递记录 -->
+    <insert id="insert" parameterType="org.example.recsystem.module.application.entity.Application" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO application (
+            job_id, user_id, resume_id, company_id, status, cover_letter,
+            hr_remark, interview_time, interview_location, interview_form,
+            reject_reason, match_score, applied_at, viewed_at
+        ) VALUES (
+            #{jobId}, #{userId}, #{resumeId}, #{companyId}, #{status}, #{coverLetter},
+            #{hrRemark}, #{interviewTime}, #{interviewLocation}, #{interviewForm},
+            #{rejectReason}, #{matchScore}, #{appliedAt}, #{viewedAt}
+        )
+    </insert>
+    
+    <!-- 根据ID查询（包含关联信息） -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT a.*, j.title as job_title, ep.company_name, r.name as resume_name, u.username as applicant_name
+        FROM application a
+        LEFT JOIN job j ON a.job_id = j.id
+        LEFT JOIN enterprise_profile ep ON a.company_id = ep.id
+        LEFT JOIN resume r ON a.resume_id = r.id
+        LEFT JOIN user u ON a.user_id = u.id
+        WHERE a.id = #{id} AND a.deleted = 0
+    </select>
+    
+    <!-- 更新投递记录 -->
+    <update id="updateById" parameterType="org.example.recsystem.module.application.entity.Application">
+        UPDATE application
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="coverLetter != null">cover_letter = #{coverLetter},</if>
+            <if test="hrRemark != null">hr_remark = #{hrRemark},</if>
+            <if test="interviewTime != null">interview_time = #{interviewTime},</if>
+            <if test="interviewLocation != null">interview_location = #{interviewLocation},</if>
+            <if test="interviewForm != null">interview_form = #{interviewForm},</if>
+            <if test="rejectReason != null">reject_reason = #{rejectReason},</if>
+            <if test="matchScore != null">match_score = #{matchScore},</if>
+            <if test="viewedAt != null">viewed_at = #{viewedAt},</if>
+        </set>
+        WHERE id = #{id} AND deleted = 0
+    </update>
+    
+    <!-- 逻辑删除 -->
+    <update id="deleteById">
+        UPDATE application SET deleted = 1 WHERE id = #{id}
+    </update>
+    
+    <!-- 查询用户的投递列表（包含岗位名称和公司名称） -->
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT a.*, j.title as job_title, ep.company_name
+        FROM application a
+        LEFT JOIN job j ON a.job_id = j.id
+        LEFT JOIN enterprise_profile ep ON a.company_id = ep.id
+        WHERE a.user_id = #{userId} AND a.deleted = 0
+        ORDER BY a.applied_at DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    
+    <!-- 统计用户的投递总数 -->
+    <select id="countByUserId" resultType="long">
+        SELECT COUNT(*)
+        FROM application
+        WHERE user_id = #{userId} AND deleted = 0
+    </select>
+    
+    <!-- 查询企业收到的投递列表（包含岗位名称、求职者姓名、简历名称） -->
+    <select id="selectByCompanyId" resultMap="BaseResultMap">
+        SELECT a.*, j.title as job_title, u.username as applicant_name, r.name as resume_name
+        FROM application a
+        LEFT JOIN job j ON a.job_id = j.id
+        LEFT JOIN user u ON a.user_id = u.id
+        LEFT JOIN resume r ON a.resume_id = r.id
+        WHERE a.company_id = #{companyId} AND a.deleted = 0
+        ORDER BY a.applied_at DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    
+    <!-- 统计企业收到的投递总数 -->
+    <select id="countByCompanyId" resultType="long">
+        SELECT COUNT(*)
+        FROM application
+        WHERE company_id = #{companyId} AND deleted = 0
+    </select>
+    
+    <!-- 查询岗位的投递列表（包含求职者姓名、简历名称） -->
+    <select id="selectByJobId" resultMap="BaseResultMap">
+        SELECT a.*, u.username as applicant_name, r.name as resume_name
+        FROM application a
+        LEFT JOIN user u ON a.user_id = u.id
+        LEFT JOIN resume r ON a.resume_id = r.id
+        WHERE a.job_id = #{jobId} AND a.deleted = 0
+        ORDER BY a.applied_at DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    
+    <!-- 统计岗位的投递总数 -->
+    <select id="countByJobId" resultType="long">
+        SELECT COUNT(*)
+        FROM application
+        WHERE job_id = #{jobId} AND deleted = 0
+    </select>
+    
+    <!-- 检查用户是否已投递该岗位 -->
+    <select id="selectByUserIdAndJobId" resultMap="BaseResultMap">
+        SELECT *
+        FROM application
+        WHERE user_id = #{userId} AND job_id = #{jobId} AND deleted = 0
+        LIMIT 1
+    </select>
+    
+    <!-- 统计各状态数量 -->
+    <select id="countByStatus" resultType="java.util.HashMap">
+        SELECT status, COUNT(*) as count
+        FROM application
+        WHERE company_id = #{companyId} AND deleted = 0
+        GROUP BY status
+    </select>
+</mapper>

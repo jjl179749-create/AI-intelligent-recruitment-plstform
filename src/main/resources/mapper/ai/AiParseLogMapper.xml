@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.ai.mapper.AiParseLogMapper">
+    
+    <!-- 插入解析日志 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO ai_parse_log(
+            resume_id, user_id, file_url, parse_status, original_data, parsed_data,
+            error_message, model_name, token_usage, cost, duration
+            <if test="createdAt != null">, created_at</if>
+            <if test="updatedAt != null">, updated_at</if>
+        ) VALUES (
+            #{resumeId}, #{userId}, #{fileUrl}, #{parseStatus}, #{originalData}, #{parsedData},
+            #{errorMessage}, #{modelName}, #{tokenUsage}, #{cost}, #{duration}
+            <if test="createdAt != null">, #{createdAt}</if>
+            <if test="updatedAt != null">, #{updatedAt}</if>
+        )
+    </insert>
+    
+    <!-- 根据ID查询 -->
+    <select id="selectById" resultType="org.example.recsystem.module.ai.entity.AiParseLog">
+        SELECT * FROM ai_parse_log WHERE id = #{id}
+    </select>
+    
+    <!-- 更新解析日志 -->
+    <update id="updateById">
+        UPDATE ai_parse_log
+        <set>
+            <if test="resumeId != null">resume_id = #{resumeId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="fileUrl != null">file_url = #{fileUrl},</if>
+            <if test="parseStatus != null">parse_status = #{parseStatus},</if>
+            <if test="originalData != null">original_data = #{originalData},</if>
+            <if test="parsedData != null">parsed_data = #{parsedData},</if>
+            <if test="errorMessage != null">error_message = #{errorMessage},</if>
+            <if test="modelName != null">model_name = #{modelName},</if>
+            <if test="tokenUsage != null">token_usage = #{tokenUsage},</if>
+            <if test="cost != null">cost = #{cost},</if>
+            <if test="duration != null">duration = #{duration},</if>
+            <if test="updatedAt != null">updated_at = #{updatedAt},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 根据简历ID查询 -->
+    <select id="selectByResumeId" resultType="org.example.recsystem.module.ai.entity.AiParseLog">
+        SELECT * FROM ai_parse_log WHERE resume_id = #{resumeId} ORDER BY created_at DESC
+    </select>
+    
+    <!-- 根据用户ID查询 -->
+    <select id="selectByUserId" resultType="org.example.recsystem.module.ai.entity.AiParseLog">
+        SELECT * FROM ai_parse_log WHERE user_id = #{userId} ORDER BY created_at DESC
+    </select>
+    
+</mapper>

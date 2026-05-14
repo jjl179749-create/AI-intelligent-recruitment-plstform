@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.job.mapper.JobSkillTagMapper">
+    
+    <resultMap id="BaseResultMap" type="org.example.recsystem.module.job.entity.JobSkillTag">
+        <id column="id" property="id"/>
+        <result column="job_id" property="jobId"/>
+        <result column="skill_name" property="skillName"/>
+        <result column="importance" property="importance"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+    
+    <!-- 批量插入技能标签 -->
+    <insert id="batchInsert">
+        INSERT INTO job_skill_tag (job_id, skill_name, importance)
+        VALUES
+        <foreach collection="tags" item="tag" separator=",">
+            (#{tag.jobId}, #{tag.skillName}, #{tag.importance})
+        </foreach>
+    </insert>
+    
+    <!-- 根据岗位ID查询技能标签 -->
+    <select id="selectByJobId" resultMap="BaseResultMap">
+        SELECT * FROM job_skill_tag
+        WHERE job_id = #{jobId}
+        ORDER BY importance DESC, created_at ASC
+    </select>
+    
+    <!-- 删除岗位的所有技能标签 -->
+    <delete id="deleteByJobId">
+        DELETE FROM job_skill_tag WHERE job_id = #{jobId}
+    </delete>
+    
+</mapper>

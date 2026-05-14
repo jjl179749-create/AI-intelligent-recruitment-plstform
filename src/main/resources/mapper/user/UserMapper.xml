@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.user.mapper.UserMapper">
+    
+    <!-- 插入用户 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user(
+            username, password, user_type, status, avatar, nickname, email, phone,
+            last_login_time, last_login_ip, login_fail_count, locked_until,
+            created_at, updated_at, deleted
+        ) VALUES (
+            #{username}, #{password}, #{userType}, #{status}, #{avatar}, #{nickname}, #{email}, #{phone},
+            #{lastLoginTime}, #{lastLoginIp}, #{loginFailCount}, #{lockedUntil},
+            #{createdAt}, #{updatedAt}, #{deleted}
+        )
+    </insert>
+    
+    <!-- 更新用户信息 -->
+    <update id="updateById">
+        UPDATE user SET
+            username = #{username},
+            password = #{password},
+            user_type = #{userType},
+            status = #{status},
+            avatar = #{avatar},
+            nickname = #{nickname},
+            email = #{email},
+            phone = #{phone},
+            last_login_time = #{lastLoginTime},
+            last_login_ip = #{lastLoginIp},
+            login_fail_count = #{loginFailCount},
+            locked_until = #{lockedUntil},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+    
+</mapper>

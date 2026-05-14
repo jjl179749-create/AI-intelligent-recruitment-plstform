@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.user.mapper.WorkExperienceMapper">
+    
+    <!-- 插入工作经历 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO work_experience(
+            user_id, company, position, department, start_date, end_date,
+            is_current, description, achievements, sort_order, created_at, updated_at
+        ) VALUES (
+            #{userId}, #{company}, #{position}, #{department}, #{startDate}, #{endDate},
+            #{isCurrent}, #{description}, #{achievements}, #{sortOrder}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+    
+    <!-- 更新工作经历 -->
+    <update id="updateById">
+        UPDATE work_experience SET
+            company = #{company},
+            position = #{position},
+            department = #{department},
+            start_date = #{startDate},
+            end_date = #{endDate},
+            is_current = #{isCurrent},
+            description = #{description},
+            achievements = #{achievements},
+            sort_order = #{sortOrder},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+    
+</mapper>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.recsystem.module.resume.mapper.ResumeWorkExperienceMapper">
+    
+    <resultMap id="BaseResultMap" type="org.example.recsystem.module.resume.entity.ResumeWorkExperience">
+        <id column="id" property="id"/>
+        <result column="resume_id" property="resumeId"/>
+        <result column="company" property="company"/>
+        <result column="position" property="position"/>
+        <result column="department" property="department"/>
+        <result column="start_date" property="startDate"/>
+        <result column="end_date" property="endDate"/>
+        <result column="is_current" property="isCurrent"/>
+        <result column="description" property="description"/>
+        <result column="achievements" property="achievements"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+    
+    <sql id="Base_Column_List">
+        id, resume_id, company, position, department, start_date, end_date, is_current, description, achievements, sort_order, created_at, updated_at
+    </sql>
+    
+    <insert id="insert" parameterType="org.example.recsystem.module.resume.entity.ResumeWorkExperience" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO resume_work_experience (
+            resume_id, company, position, department, start_date, end_date, is_current, description, achievements, sort_order
+        ) VALUES (
+            #{resumeId}, #{company}, #{position}, #{department}, #{startDate}, #{endDate}, #{isCurrent}, #{description}, #{achievements}, #{sortOrder}
+        )
+    </insert>
+    
+    <insert id="batchInsert">
+        INSERT INTO resume_work_experience (resume_id, company, position, department, start_date, end_date, is_current, description, achievements, sort_order)
+        VALUES
+        <foreach collection="experiences" item="exp" separator=",">
+            (#{exp.resumeId}, #{exp.company}, #{exp.position}, #{exp.department}, #{exp.startDate}, #{exp.endDate}, #{exp.isCurrent}, #{exp.description}, #{exp.achievements}, #{exp.sortOrder})
+        </foreach>
+    </insert>
+    
+    <select id="selectByResumeId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM resume_work_experience
+        WHERE resume_id = #{resumeId}
+        ORDER BY sort_order ASC, created_at ASC
+    </select>
+    
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM resume_work_experience
+        WHERE id = #{id}
+    </select>
+    
+    <update id="updateById" parameterType="org.example.recsystem.module.resume.entity.ResumeWorkExperience">
+        UPDATE resume_work_experience
+        <set>
+            <if test="company != null">company = #{company},</if>
+            <if test="position != null">position = #{position},</if>
+            <if test="department != null">department = #{department},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="isCurrent != null">is_current = #{isCurrent},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="achievements != null">achievements = #{achievements},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    
+    <delete id="deleteById">
+        DELETE FROM resume_work_experience WHERE id = #{id}
+    </delete>
+    
+    <delete id="deleteByResumeId">
+        DELETE FROM resume_work_experience WHERE resume_id = #{resumeId}
+    </delete>
+    
+</mapper>
